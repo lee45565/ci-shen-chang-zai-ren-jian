@@ -15,7 +15,7 @@
   let recording = null;
   try {
     const data = JSON.parse(document.querySelector('#chapter-audio')?.textContent || 'null');
-    if (data?.voice === 'zf_001' && data.starts?.length === paragraphs.length && data.starts.every((v, i, a) => Number.isFinite(v) && v >= 0 && (!i || v > a[i - 1])) && Number.isFinite(data.duration) && data.duration > data.starts.at(-1) && /^\.\.\/assets\/audio\/v\d+-c\d+-[a-f0-9]{12}\.(?:mp3|webm)$/.test(data.src)) recording = data;
+    if (data?.voice === 'suixing' && data.starts?.length === paragraphs.length && data.starts.every((v, i, a) => Number.isFinite(v) && v >= 0 && (!i || v > a[i - 1])) && Number.isFinite(data.duration) && data.duration > data.starts.at(-1) && /^\.\.\/assets\/audio\/v\d+-c\d+-[a-f0-9]{12}\.(?:mp3|webm)$/.test(data.src)) recording = data;
   } catch { /* 尚未制作音频的新章仍可选择设备声音。 */ }
   let audio = recording && typeof window.Audio === 'function' ? new window.Audio() : null;
   const formatUnavailable = !!(audio && recording.format === 'webm' && typeof audio.canPlayType === 'function' && !audio.canPlayType(recording.mime || 'audio/webm; codecs=opus'));
@@ -24,8 +24,8 @@
   let audioReady = !recording || !['blob', 'cache'].includes(recording.transport);
   let preparing = null;
   const voiceNote = document.querySelector('#listen-voice-note');
-  const deviceVoiceNote = formatUnavailable ? '当前浏览器不支持 A 音频格式，暂用设备声音；更新系统浏览器后可使用 A 女声。' : '本章 A 女声音频尚未制作，当前使用设备声音';
-  if (voiceNote) voiceNote.textContent = recording ? `${recording.profile === 'a-zh-v2-20261023' ? '新版 A 女声' : 'A 女声'} · 本章连续播放` : deviceVoiceNote;
+  const deviceVoiceNote = formatUnavailable ? '当前浏览器不支持此音频格式，暂用设备声音；更新系统浏览器后可使用随性女声。' : '本章暂无录音，当前使用设备声音';
+  if (voiceNote) voiceNote.textContent = recording ? '随性女声 · 本章连续播放' : deviceVoiceNote;
   const chunks = [];
   // 保留所有文字；长段落按短句切分，避免一次提交整章给设备语音引擎。
   paragraphs.forEach((p, paragraph) => {
@@ -123,7 +123,7 @@
       if (!audioReady) { render('请先打开听书选项，等待本章音频准备完成。'); return; }
       const token = generation;
       state = 'starting';
-      render('正在加载 A 女声…');
+      render('正在加载随性女声…');
       if (audio.error) audio.load();
       audio.defaultPlaybackRate = Number(rateInput.value);
       audio.playbackRate = Number(rateInput.value);
@@ -197,7 +197,7 @@
   function prepareAudio() {
     if (!audio || audioReady || preparing) return;
     readyButtons();
-    if (voiceNote) voiceNote.textContent = `正在准备 A 女声，请稍候…首次需加载本章约 ${Math.ceil((recording.bytes || 8 * 1024 * 1024) / 1024 / 1024)} MB 音频。`;
+    if (voiceNote) voiceNote.textContent = `正在准备随性女声，请稍候…首次需加载本章约 ${Math.ceil((recording.bytes || 8 * 1024 * 1024) / 1024 / 1024)} MB 音频。`;
     // 托管服务未提供 Range 响应。先取得完整音频再创建本地媒体地址，
     // 保证手机的段落定位与秒级续听；播放仍由准备完成后的确认手势触发。
     preparing = window.fetch(recording.src).then(response => {
@@ -208,7 +208,7 @@
       audio.src = await preparedSource(blob);
       audio.preload = 'metadata'; audio.load();
       audioReady = true; readyButtons();
-      if (voiceNote) voiceNote.textContent = 'A 女声 · 本章已准备好，选择起点即可连续播放';
+      if (voiceNote) voiceNote.textContent = '随性女声 · 本章已准备好，选择起点即可连续播放';
     }).catch(() => {
       if (voiceNote) voiceNote.textContent = '音频加载失败，请检查网络，关闭弹窗后重新打开可重试。';
     }).finally(() => { preparing = null; });
@@ -323,8 +323,8 @@
   content.addEventListener('touchmove', allowManualReading, { passive: true });
   function loadVoices() {
     if (audio) {
-      voiceInput.replaceChildren(new Option('A 女声 · 当前使用', 'kokoro:zf_001'));
-      voiceInput.value = 'kokoro:zf_001'; voiceInput.disabled = true;
+      voiceInput.replaceChildren(new Option('随性女声 · 当前使用', 'jianying:suixing'));
+      voiceInput.value = 'jianying:suixing'; voiceInput.disabled = true;
       return;
     }
     try { voices = synth.getVoices(); } catch { voices = []; }
@@ -348,7 +348,7 @@
     });
     audio.addEventListener('playing', () => {
       if (audio.paused || !['starting', 'playing'].includes(state)) return;
-      state = 'playing'; highlight(); render('A 女声 · 连续播放至本章结束');
+      state = 'playing'; highlight(); render('随性女声 · 连续播放至本章结束');
     });
     audio.addEventListener('timeupdate', () => {
       if (pendingSeek !== null || !['playing', 'starting'].includes(state)) return;
@@ -366,11 +366,11 @@
       state = 'ended'; audioPosition = recording.starts[0]; index = 0; save();
       highlighted?.classList.remove('is-speaking'); render('本章已听完。');
     });
-    audio.addEventListener('error', () => { state = 'error'; save(); render('A 女声音频加载失败，请检查网络后点继续重试。'); });
+    audio.addEventListener('error', () => { state = 'error'; save(); render('随性女声音频加载失败，请检查网络后点继续重试。'); });
     audio.addEventListener('waiting', () => { if (['starting', 'playing'].includes(state)) render('音频缓冲中，加载后继续播放…'); });
     if ('mediaSession' in navigator) {
       try {
-        if (window.MediaMetadata) navigator.mediaSession.metadata = new window.MediaMetadata({ title: document.querySelector('#chapter-title')?.textContent || '小说听书', artist: 'A 女声', album: '长日书房' });
+        if (window.MediaMetadata) navigator.mediaSession.metadata = new window.MediaMetadata({ title: document.querySelector('#chapter-title')?.textContent || '小说听书', artist: '随性女声', album: '此身长在人间' });
         navigator.mediaSession.setActionHandler('play', play);
         navigator.mediaSession.setActionHandler('pause', () => pause());
         navigator.mediaSession.setActionHandler('seekbackward', () => { audioPosition = Math.max(0, audio.currentTime - 15); audio.currentTime = audioPosition; save(); });
@@ -380,7 +380,7 @@
   }
   if (supported) { loadVoices(); if (!audio) synth.addEventListener('voiceschanged', loadVoices); }
   else { document.querySelectorAll('#listen-dialog button, #listen-dialog select, #listen-dialog input, [data-listen-here]').forEach(el => { el.disabled = true; }); }
-  render(supported ? (index > 0 ? '已保留上次听书位置，点“继续朗读”接着听。' : audio ? 'A 女声已就绪，长按正文选择起点。' : deviceVoiceNote) : '当前浏览器不支持网页朗读，请换用系统浏览器；文字仍可正常阅读。');
+  render(supported ? ((index > 0 || audioPosition > 0) ? '已保留上次听书位置，点“继续朗读”接着听。' : audio ? '随性女声已就绪，长按正文选择起点。' : deviceVoiceNote) : '当前浏览器不支持网页朗读，请换用系统浏览器；文字仍可正常阅读。');
   window.addEventListener('pagehide', () => { clearPress(); if (panel.open) closeChoice(); if (state === 'playing' || state === 'starting') pause(); else cancel(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { clearPress(); save(); } });
 })();
