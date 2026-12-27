@@ -15,7 +15,7 @@
   let recording = null;
   try {
     const data = JSON.parse(document.querySelector('#chapter-audio')?.textContent || 'null');
-    if (data?.voice === 'suixing' && data.starts?.length === paragraphs.length && data.starts.every((v, i, a) => Number.isFinite(v) && v >= 0 && (!i || v > a[i - 1])) && Number.isFinite(data.duration) && data.duration > data.starts.at(-1) && (/^\.\.\/assets\/audio\/v\d+-c\d+-[a-f0-9]{12}\.(?:mp3|webm)$/.test(data.src) || /^https:[/][/]raw[.]githubusercontent[.]com[/]lee45565[/]ci-shen-chang-zai-ren-jian[/]audio-v07[/]v0[78]-c[0-9]{3}-[a-f0-9]{12}[.]mp3$/.test(data.src))) recording = data;
+    if (data?.voice === 'suixing' && data.starts?.length === paragraphs.length && data.starts.every((v, i, a) => Number.isFinite(v) && v >= 0 && (!i || v > a[i - 1])) && Number.isFinite(data.duration) && data.duration > data.starts.at(-1) && (/^\.\.\/assets\/audio\/v\d+-c\d+-[a-f0-9]{12}\.(?:mp3|webm)$/.test(data.src) || /^https:[/][/]raw[.]githubusercontent[.]com[/]lee45565[/]ci-shen-chang-zai-ren-jian[/]audio-v07[/]v(?:0[789]|10)-c[0-9]{3}-[a-f0-9]{12}[.]mp3$/.test(data.src))) recording = data;
   } catch { /* 尚未制作音频的新章仍可选择设备声音。 */ }
   let audio = recording && typeof window.Audio === 'function' ? new window.Audio() : null;
   const formatUnavailable = !!(audio && recording.format === 'webm' && typeof audio.canPlayType === 'function' && !audio.canPlayType(recording.mime || 'audio/webm; codecs=opus'));
